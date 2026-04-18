@@ -46,4 +46,4 @@ The slide deck covers:
 🌐 **https://vocaliq-956080638663.us-central1.run.app**
 
 ## GitHub Repository
-🔗 **https://github.com/angadsinghgupta13112002/auraboard**
+🔗 **https://github.com/angadsinghgupta13112002/vocaliq**

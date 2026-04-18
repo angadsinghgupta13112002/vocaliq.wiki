@@ -2,7 +2,7 @@
 
 ## GitHub Repository
 
-🔗 **https://github.com/angadsinghgupta13112002/auraboard**
+🔗 **https://github.com/angadsinghgupta13112002/vocaliq**
 
 The full source code for VocalIQ is hosted on GitHub at the link above.
 

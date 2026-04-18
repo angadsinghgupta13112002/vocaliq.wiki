@@ -19,7 +19,7 @@ VocalIQ is a full-stack web application that acts as an AI-powered speaking coac
 ## GitHub Commit History
 
 View the full commit log at:
-🔗 https://github.com/angadsinghgupta13112002/auraboard/commits/main
+🔗 https://github.com/angadsinghgupta13112002/vocaliq/commits/main
 
 The repository shows incremental development across all major features:
 - Initial project scaffold (React + Vite + Express)
@@ -37,7 +37,7 @@ The repository shows incremental development across all major features:
 
 The project used GitHub Issues to track tasks, bugs, and features throughout development.
 
-🔗 **https://github.com/angadsinghgupta13112002/auraboard/issues**
+🔗 **https://github.com/angadsinghgupta13112002/vocaliq/issues**
 
 Issues tracked included:
 1. Set up Google OAuth 2.0 callback and JWT issuance
