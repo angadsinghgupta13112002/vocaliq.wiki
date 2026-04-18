@@ -14,7 +14,10 @@ California State University, East Bay
 
 | Name | Role |
 |------|------|
-| Angaddeep Singh Gupta | Full-Stack Developer (Solo Project) |
+| Angaddeep Singh Gupta | Full-Stack Developer |
+| Abhinay Konuri | Team Member |
+| Samuel Paul Chetty | Team Member |
+| Lasya Uma Sri Lingala | Team Member |
 
 ## Live Application
 🌐 **https://vocaliq-956080638663.us-central1.run.app**
