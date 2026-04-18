@@ -1,146 +1,99 @@
-# 3) Demonstration of Application Working
+# Demonstration of Application Working
 
-> 📌 **Note:** All screenshots below will be added once the application is fully built and deployed. This page documents what each screenshot must show.
+## Live Application
+🌐 **https://vocaliq-956080638663.us-central1.run.app**
 
----
-
-## Team Member Demonstrations (Minimum 2 Required)
-
-### 👤 User 1 — Angaddeep Singh Gupta
-> Connect Instagram/Google Photos account → show personalized Aura Timeline
-
-<!-- SCREENSHOT: Add screenshot of app running with Angaddeep's account here -->
+## Demo Video
+📺 See the YouTube demo video linked on the [Presentation & Video page](7\)-Presentaton-\(pdf\)-+-YouTube-Video-\(must-be-unlisted-not-private\))
 
 ---
 
-### 👤 User 2 — Abhinay Konuri
-> Connect own Google Photos account → show different Aura Report generated from different photos
+## Application Flow
 
-<!-- SCREENSHOT: Add screenshot of app running with Abhinay's account here -->
+### 1. Login Page
+The user lands on the VocalIQ login screen and signs in with their Google account via OAuth 2.0.
 
----
-
-### 👤 User 3 — Samuel Paul Chetty *(bonus)*
-<!-- SCREENSHOT: Add screenshot here if available -->
-
----
-
-### 👤 User 4 — Lasya Uma Sri Lingala *(bonus)*
-<!-- SCREENSHOT: Add screenshot here -->
+- Google OAuth consent screen is shown
+- After consent, the server exchanges the code for user info, upserts the user in Firestore, and issues a JWT
+- The JWT is stored in `localStorage` and used for all subsequent API requests
 
 ---
 
-## Adding a New Image to Social Network → Output Change
+### 2. Session Setup
+After login, the user is taken to the Session Setup page where they configure their coaching session:
 
-> Shows that AuraBoard detects new photos and updates the Aura Timeline in real-time.
-
-**Steps demonstrated:**
-1. User adds a new photo to their Instagram / Google Photos account
-2. User opens AuraBoard and clicks "Analyze Photos"
-3. AuraBoard detects the new photo (not in Firestore) via STEP 3a deduplication
-4. Gemini Vision analyzes the new photo → generates new outputXXX
-5. Dashboard Aura Timeline updates with the new emotional data
-
-<!-- SCREENSHOT BEFORE: App state before adding new image -->
-<!-- SCREENSHOT AFTER: App state after adding new image showing updated output -->
+- **Scenario** — e.g., "Job Interview", "Sales Pitch", "Class Presentation"
+- **Audience** — e.g., "Hiring Manager", "Technical Team", "General Public"
+- **Goal** — e.g., "Sound more confident", "Improve pacing", "Communicate clearly"
+- **Mode** — Video (webcam), Audio only, or Upload existing file
 
 ---
 
-## Audio Gathered → Output Change
+### 3. Recording / Upload
+On the Coaching Session page:
 
-> Shows the complete voice check-in flow from recording to Aura Timeline update.
+- **Video mode**: Live webcam feed with record/stop controls
+- **Audio mode**: Audio-only recording
+- **Upload mode**: Drag-and-drop or file picker for existing video/audio files
 
-**Steps demonstrated:**
-1. User navigates to Voice Check-In screen
-2. User clicks "Start Recording" — browser MediaRecorder API captures audio
-3. User speaks for ~30 seconds and clicks Stop
-4. App uploads WebM blob to Google Cloud Storage (STEP 4a)
-5. Gemini Audio analyzes the recording → generates outputYYY (sentiment, energyLevel, topicTags)
-6. Dashboard updates with new audio mood data
-
-<!-- SCREENSHOT: Voice recorder screen during recording (waveform visible) -->
-<!-- SCREENSHOT: Resulting change in Aura Timeline after audio analysis -->
+Once recording is complete, the user clicks **Analyze My Speech**.
 
 ---
 
-## Data Stored in Google Firestore
+### 4. AI Analysis in Progress
+A progress overlay shows the two-pass Gemini pipeline steps:
+1. Uploading to Gemini File API
+2. Gemini processing the video
+3. Pass 1: Analyzing speech, emotions, delivery
+4. Pass 2: Building personalized coaching plan
+5. Saving session to Firestore
 
-> Screenshots showing all 5 Firestore collections populated with real data.
-
-### `users` Collection
-<!-- SCREENSHOT: Firestore console showing users collection with user documents -->
-
-### `photo_analysis` Collection (outputXXX)
-<!-- SCREENSHOT: Firestore console showing photo_analysis documents with emotionalTone, colorMood, etc. -->
-
-### `audio_analysis` Collection (outputYYY)
-<!-- SCREENSHOT: Firestore console showing audio_analysis documents with transcription, sentiment, energyLevel -->
-
-### `aura_reports` Collection (outputZZZ)
-<!-- SCREENSHOT: Firestore console showing aura_reports documents with auraScore and narrativeParagraph -->
-
-### `analytics_logs` Collection
-<!-- SCREENSHOT: Firestore console showing analytics_logs with API call records -->
+This typically takes 30–90 seconds depending on video length.
 
 ---
 
-## Gemini API Usage — Calls Made & Results Returned
+### 5. Coaching Report
+The full report appears with four tabs:
 
-### Photo Analysis — Gemini Vision (STEP 3b)
+**Overview Tab**
+- Animated score ring (0–10 overall score)
+- Score justification paragraph from Gemini
+- Five sub-scores with color-coded bars
+- Top improvement tips summary
+- Strengths to keep section
 
-**API Called:** `POST /api/analyze/photo`
+**Transcript & Timestamps Tab**
+- Full speech transcript segmented by timestamp
+- Each segment shows the time offset and spoken text
 
-**Gemini Prompt sent:**
-```
-Analyze this photo and return a JSON object with these exact fields:
-{ emotionalTone, colorMood, socialContext, activityType, sceneType, confidenceScore }
-```
+**Improvement Tips Tab**
+- Detailed tip cards (up to 5) with title, explanation, exercise, and better phrasing
+- Color-coded by priority
+- 7-day practice plan at the bottom
 
-**Example outputXXX returned:**
-```json
-{
-  "emotionalTone": "Joyful",
-  "colorMood": "Warm",
-  "socialContext": "Group",
-  "activityType": "Outdoor",
-  "sceneType": "Nature",
-  "confidenceScore": 0.92
-}
-```
-<!-- SCREENSHOT: App showing Gemini Vision API call being made and result displayed -->
-
----
-
-### Audio Analysis — Gemini Audio (STEP 4b)
-
-**API Called:** `POST /api/analyze/audio`
-
-**Example outputYYY returned:**
-```json
-{
-  "transcription": "Today was a really great day, I went hiking with friends...",
-  "sentiment": "Positive",
-  "energyLevel": 8,
-  "stressSignals": false,
-  "topicTags": ["outdoor", "friends", "exercise", "happiness"]
-}
-```
-<!-- SCREENSHOT: App showing Gemini Audio API call result -->
+**Vocal Control Tab**
+- Pacing: current WPM vs target WPM with technique advice
+- Vocal tone feedback
+- Breath control guidance
+- Pause technique tips
 
 ---
 
-### Cross-Modal Aura Report — Gemini (STEP 5)
+### 6. Dashboard
+The Dashboard shows all past sessions sorted newest-first:
+- Session date, scenario, mode (video/audio)
+- Overall score with color indicator
+- Click any session to re-open its coaching report
 
-**API Called:** `POST /api/analyze/aura`
+---
 
-**Example outputZZZ returned:**
-```json
-{
-  "auraScore": 8.4,
-  "narrativeParagraph": "Your photos this week radiate warmth and social energy...",
-  "correlationInsights": ["Outdoor photos correlate with positive voice sentiment", "Group activities boost energy levels"],
-  "photoSummary": "Predominantly warm, outdoor group settings",
-  "audioSummary": "High energy, positive sentiment with social themes"
-}
-```
-<!-- SCREENSHOT: Weekly Aura Report displayed in the app -->
+## Key Technical Demonstration Points
+
+| Feature | Technology |
+|---------|-----------|
+| Google Sign-In | OAuth 2.0 + JWT |
+| Video recording | MediaRecorder API (WebM) |
+| AI analysis | Gemini 2.5 Flash — File API + two-pass prompting |
+| Data storage | Firestore (sessions) + GCS (media files) |
+| Deployment | Google Cloud Run (containerized, auto-scaling) |
+| Analytics | GA4 frontend (gtag.js) + backend (Measurement Protocol) |

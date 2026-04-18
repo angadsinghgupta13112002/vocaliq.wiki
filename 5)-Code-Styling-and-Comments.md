@@ -1,148 +1,135 @@
-# 5) Code Styling and Comments
+# Code Styling and Comments
 
-## Coding Standards
+## Code Style Conventions
 
-All code in AuraBoard follows two strict conventions required for CS651:
-
----
-
-## 1. Consistent camelCase Naming
-
-Every variable, function, parameter, and file export uses **camelCase** throughout the entire codebase.
-
-### ✅ Correct Examples
-
-```js
-// Variables — camelCase
-const accessToken      = tokenRes.data.access_token;
-const hashKey          = generateHash(userId + photoUrl);
-const audioUrl         = await storageService.uploadAudio(audioFile, userId);
-const dashboardData    = await api.get("/dashboard");
-
-// Functions — camelCase
-const analyzePhoto         = async (req, res) => { ... };
-const generateAuraReport   = async (photoSummaries, audioSummaries) => { ... };
-const uploadAudio          = async (audioFile, userId) => { ... };
-const loginWithToken       = (token) => { ... };
-
-// React components — PascalCase (industry standard for components)
-const LoginPage    = () => { ... };
-const AuraCard     = ({ report }) => { ... };
-const VoiceRecorder = (props) => { ... };
-
-// React hooks — camelCase with 'use' prefix
-const useAuth  = () => useContext(AuthContext);
-const { user, loading, loginWithToken, logout } = useAuth();
-```
-
-### ❌ Incorrect (never used)
-```js
-// No snake_case
-const access_token = ...;
-const user_photos  = ...;
-
-// No PascalCase for regular functions/variables
-const AnalyzePhoto = ...;
-const HashKey      = ...;
-```
+VocalIQ follows consistent style conventions across the entire codebase.
 
 ---
 
-## 2. Full Code Comments
+## JavaScript / Node.js (Backend)
 
-Every file, every function, and every non-obvious line is commented.
+### File Header Comments
+Every server file starts with a JSDoc-style header block identifying the file's purpose:
 
-### File Header Comment (every file has this)
 ```js
 /**
- * services/geminiService.js - Google Gemini API Wrapper
- * Provides abstraction for all three Gemini API calls:
- *   1. analyzePhotoWithGemini  - Vision API (STEP 3b) --> outputXXX
- *   2. analyzeAudioWithGemini  - Audio API  (STEP 4b) --> outputYYY
- *   3. generateAuraReport      - Cross-modal (STEP 5) --> outputZZZ
- * Author: Abhinay Konuri | CS651 Project 2
+ * controllers/authController.js - Authentication Controller
+ * Handles OAuth 2.0 authorization URL generation, token exchange,
+ * JWT issuance, and Firestore user upsert for Google Photos and Instagram.
+ * Author: Angaddeep Singh Gupta | CS651 Project 2
  */
 ```
 
-### JSDoc Function Comments (every function has this)
+### Inline Comments
+- Section headers use `// ─── SECTION NAME ───` ASCII art dividers for visual separation
+- Each function has a comment explaining what it does before the function definition
+- Non-obvious decisions are explained with `// NOTE:` comments
+
 ```js
-/**
- * analyzePhotoWithGemini - STEP 3b
- * Sends a photo URL to Gemini Vision and extracts emotional metadata.
- * @param {string} photoUrl - Public URL of the photo to analyze
- * @returns {Object} outputXXX - { emotionalTone, colorMood, socialContext,
- *                                 activityType, sceneType, confidenceScore }
- */
-const analyzePhotoWithGemini = async (photoUrl) => {
-  // Build the Gemini prompt requesting specific JSON fields
-  const prompt = `Analyze this photo and return a JSON object...`;
-
-  // Fetch the image and convert to base64 for Gemini inline data
-  const imageResponse = await fetch(photoUrl);
-  const imageBuffer   = await imageResponse.arrayBuffer();
-  const base64Image   = Buffer.from(imageBuffer).toString("base64");
-
-  // Send image + prompt to Gemini Vision model
-  const result = await model.generateContent([prompt, { inlineData: { data: base64Image, mimeType } }]);
-
-  // Clean potential markdown code fences Gemini sometimes adds
-  const text  = result.response.text().trim();
-  const clean = text.replace(/```json|```/g, "").trim();
-
-  return JSON.parse(clean);
-};
+// Upsert user document in Firestore users collection
+// NOTE: accessToken intentionally NOT stored — VocalIQ has no API that needs it
+await db.collection("users").doc(userInfo.uid).set({ ... }, { merge: true });
 ```
 
-### Inline Comments (for non-obvious logic)
+### Naming Conventions
+- **Variables & functions**: `camelCase`
+- **Constants**: `UPPER_SNAKE_CASE` for env-sourced config (e.g., `GA_MEASUREMENT_ID`, `JWT_SECRET`)
+- **Files**: `camelCase` for services/controllers, `PascalCase` for React components
+
+### Error Handling
+All async route handlers use `try/catch` with consistent error response shape:
 ```js
-// Generate hash key: SHA256(userId + photoUrl) — used as Firestore document ID
-// This prevents re-processing photos already analyzed (deduplication - STEP 3a)
-const hashKey = generateHash(userId + photo.url);
-
-// Check if this photo has already been processed and stored in Firestore
-const existing = await db.collection("photo_analysis").doc(hashKey).get();
-
-// Only add to newPhotos[] if not already in the database
-if (!existing.exists) {
-  newPhotos.push(photo);
+} catch (err) {
+  console.error("[coaching] analyzeSession error:", err.message);
+  res.status(500).json({ success: false, error: err.message });
 }
 ```
 
-### React Component Comments
-```jsx
-/**
- * components/VoiceRecorder.jsx - MediaRecorder Voice Recording UI
- * Handles browser-based audio recording using the MediaRecorder API.
- * Captures up to 60 seconds of audio, displays live waveform animation,
- * and POSTs the recorded WebM blob to /api/audio/upload (STEP 4a).
- * Author: Samuel Paul Chetty | CS651 Project 2
- */
-const VoiceRecorder = ({ onRecordingComplete }) => {
-  // mediaRecorder — holds the active MediaRecorder instance
-  const [mediaRecorder, setMediaRecorder] = useState(null);
-  // isRecording — controls waveform animation and button state
-  const [isRecording, setIsRecording]     = useState(false);
-  // timeLeft — countdown timer displayed to user (starts at 60)
-  const [timeLeft, setTimeLeft]           = useState(60);
+---
 
-  // startRecording — requests microphone access and begins recording
-  const startRecording = async () => {
-    // Request microphone permission from browser
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    ...
-  };
+## React / JSX (Frontend)
+
+### Component Files
+Each component file exports a single default component matching the filename:
+```jsx
+// components/ScoreRing.jsx
+const ScoreRing = ({ score, size = 120 }) => { ... };
+export default ScoreRing;
+```
+
+### Prop Comments
+Complex components document their props inline:
+```jsx
+// ScoreBar - renders a labeled horizontal score bar (0–10)
+const ScoreBar = ({ label, value }) => { ... };
+```
+
+### Inline Logic Comments
+Significant logic blocks include explanatory comments:
+```jsx
+// Fake progress steps (each ~15 seconds) while API runs in background
+stepTimer.current = setInterval(() => {
+  setStepIdx(i => (i < STEPS.length - 1 ? i + 1 : i));
+}, 15000);
 ```
 
 ---
 
-## Summary Checklist
+## Logging
 
-| Standard | Status |
-|---|---|
-| ✅ camelCase for all variables and functions | Applied throughout |
-| ✅ PascalCase for React components | Applied throughout |
-| ✅ File header JSDoc comment on every file | Applied throughout |
-| ✅ JSDoc `@param` / `@returns` on every function | Applied throughout |
-| ✅ Inline comments on all non-obvious logic | Applied throughout |
-| ✅ Author name on every file | Applied throughout |
-| ✅ Step references (STEP 3b, STEP 4a, etc.) in relevant code | Applied throughout |
+The server uses prefixed console logs throughout for easy filtering in Cloud Run:
+
+```
+[coaching] Starting video analysis for user abc123xyz
+[coaching] Session saved: abc123xyz_1744000000000
+[analytics] session_analyzed { clientId: 'abc123xyz', mode: 'video', ... }
+[gemini] Starting two-pass video analysis
+[gemini] Pass 1 complete
+[gemini] Pass 2 complete
+[storage] Video uploaded: https://storage.googleapis.com/...
+```
+
+Prefixes used:
+- `[coaching]` — coaching controller events
+- `[gemini]` — Gemini service calls
+- `[storage]` — GCS upload events
+- `[analytics]` — GA4 Measurement Protocol events
+- `[auth]` — authentication events
+
+---
+
+## Environment Variable Handling
+
+All secrets and config come from environment variables (never hardcoded in source):
+
+```js
+const jwtToken = jwt.sign(
+  { uid: userInfo.uid, email: userInfo.email },
+  process.env.JWT_SECRET,           // from .env / Cloud Run secret
+  { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+);
+```
+
+---
+
+## CSS / Styling
+
+The frontend uses a single global CSS file (`client/src/index.css`) with:
+- CSS custom properties (`--brand`, `--green`, `--red`, `--muted`, etc.) for consistent theming
+- BEM-inspired class naming (`.score-bar-wrap`, `.score-bar-fill`, `.tip-card-header`)
+- No CSS frameworks — all styles are hand-written for full control
+
+```css
+:root {
+  --brand:  #4f6ef7;
+  --green:  #22c55e;
+  --red:    #ef4444;
+  --yellow: #eab308;
+  --orange: #f97316;
+  --purple: #a855f7;
+  --bg:     #0f1117;
+  --card:   #1a1d27;
+  --text:   #f0f2ff;
+  --muted:  #8b8fa8;
+}
+```

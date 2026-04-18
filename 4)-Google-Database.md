@@ -1,145 +1,144 @@
-# 4) "Google Database"
+# Google Database — Firestore
 
-## Part 1 — Database Setup & Data Structure
+## Database: Cloud Firestore (Firebase)
 
-### Chosen Database
-**Google Cloud Firestore** (Native Mode) — a NoSQL document database provided as part of Google Firebase.
+VocalIQ uses **Google Cloud Firestore** (via Firebase Admin SDK) as its primary database. Firestore is a NoSQL document database that stores data in collections of documents.
 
-### Why Firestore?
-- Real-time data sync capability for live dashboard updates
-- Flexible document model suits the varied output structures of Gemini API responses
-- Native integration with Firebase Admin SDK used in the Node/Express backend
-- Free tier generous enough for development; scales automatically in production
-
-### Setup Steps
-1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com)
-2. Enable Firestore in **Native Mode** (not Datastore mode)
-3. Create a **Service Account** → download the JSON key file
-4. Set `GOOGLE_APPLICATION_CREDENTIALS=./service-account-key.json` in `.env`
-5. Initialize in `server/config/firebase.js` using `firebase-admin` SDK
-
-### Collections Structure (5 Collections)
+**Firebase Project:** `vocaliq-456009`
+**Firestore Mode:** Native mode
+**Region:** `us-central1`
 
 ---
 
-#### 📁 `users`
-Stores authenticated user profile and OAuth access tokens.
+## Collections
 
-| Field | Type | Description |
-|---|---|---|
-| `uid` | string | Firebase/Google unique user ID (document key) |
-| `displayName` | string | Full name from OAuth provider |
-| `email` | string | User email address |
-| `photoURL` | string | Profile picture URL |
-| `provider` | string | `"google"` or `"instagram"` |
-| `accessToken` | string | OAuth access token for photo API calls |
-| `updatedAt` | timestamp | Last login/update time |
+### `users`
+Stores one document per authenticated user.
 
-**Document Key:** `{uid}` (Google OAuth `sub` value)
+**Document ID:** Firebase Auth UID (from Google OAuth)
 
----
+```json
+{
+  "uid": "abc123xyz",
+  "displayName": "Angaddeep Singh Gupta",
+  "email": "user@example.com",
+  "photoURL": "https://lh3.googleusercontent.com/...",
+  "provider": "google",
+  "updatedAt": "2025-04-15T10:30:00Z"
+}
+```
 
-#### 📁 `photo_analysis` — outputXXX
-Stores Gemini Vision emotional analysis for each user photo (STEP 3b).
-
-| Field | Type | Description |
-|---|---|---|
-| `userId` | string | Reference to `users/{uid}` |
-| `photoUrl` | string | Original CDN URL from Instagram/Google Photos |
-| `emotionalTone` | string | e.g. `"Joyful"`, `"Calm"`, `"Melancholic"` |
-| `colorMood` | string | e.g. `"Warm"`, `"Cool"`, `"Vibrant"` |
-| `socialContext` | string | `"Solo"` or `"Group"` |
-| `activityType` | string | e.g. `"Outdoor"`, `"Indoor"`, `"Travel"` |
-| `sceneType` | string | e.g. `"Nature"`, `"Urban"`, `"Home"` |
-| `confidenceScore` | number | 0.0 – 1.0 confidence of analysis |
-| `processedAt` | timestamp | When Gemini processed this photo |
-
-**Document Key:** `SHA256(userId + photoUrl)` — ensures each photo is only processed once
+**Notes:**
+- Created/updated on every Google OAuth login via `db.collection("users").doc(uid).set({ ... }, { merge: true })`
+- Google access token is intentionally **not stored** — VocalIQ has no server-side Google API calls that require it after login
 
 ---
 
-#### 📁 `audio_analysis` — outputYYY
-Stores Gemini Audio transcription and mood analysis for each voice recording (STEP 4b).
+### `coaching_sessions`
+Stores one document per coaching session analysis.
 
-| Field | Type | Description |
-|---|---|---|
-| `userId` | string | Reference to `users/{uid}` |
-| `audioUrl` | string | Public GCS URL: `https://storage.googleapis.com/auraboard-audio/{uid}/{timestamp}.webm` |
-| `transcription` | string | Full speech-to-text transcript |
-| `sentiment` | string | `"Positive"`, `"Neutral"`, or `"Negative"` |
-| `energyLevel` | number | 1–10 scale |
-| `stressSignals` | boolean | Whether stress markers detected in speech |
-| `topicTags` | array | Key topics mentioned e.g. `["work", "family", "exercise"]` |
-| `processedAt` | timestamp | When Gemini processed this audio |
+**Document ID:** `{uid}_{timestamp}` (e.g., `abc123xyz_1744000000000`)
 
-**Document Key:** `SHA256(userId + audioUrl)`
+```json
+{
+  "userId": "abc123xyz",
+  "sessionId": "abc123xyz_1744000000000",
+  "mediaUrl": "https://storage.googleapis.com/vocaliq-media/abc123xyz/video_1744000000000.webm",
+  "mode": "video",
+  "context": {
+    "scenario": "Job Interview",
+    "audience": "Hiring Manager",
+    "goal": "Sound more confident"
+  },
+  "language": "English",
+  "overallScore": 7.2,
+  "scoreBreakdown": {
+    "contentClarity": 7.5,
+    "emotionalDelivery": 6.8,
+    "vocalConfidence": 7.0,
+    "pacing": 7.5,
+    "audienceEngagement": 6.8
+  },
+  "scoreJustification": "Your delivery showed clear structure and good pacing...",
+  "emotionDetected": "nervousness",
+  "emotionNeeded": "confidence",
+  "wpm": 142,
+  "transcript": [
+    { "time": "0:00", "text": "Good morning, my name is..." },
+    { "time": "0:15", "text": "Today I want to talk about..." }
+  ],
+  "improvementTips": [
+    "Slow down during key points for emphasis",
+    "Maintain eye contact with the camera"
+  ],
+  "detailedTips": [
+    {
+      "issue": "pacing",
+      "title": "Vary Your Speaking Speed",
+      "explanation": "You spoke at a consistent pace throughout...",
+      "exercise": "Practice the 3-2-1 technique...",
+      "rephrasing": null
+    }
+  ],
+  "vocalControl": {
+    "pacing": { "current": 142, "target": 130, "technique": "Pause after each key point..." },
+    "tone": "Your tone was mostly flat — try adding rising inflection...",
+    "breath": "Take a breath before each new paragraph...",
+    "pause": "Strategic pauses of 1–2 seconds emphasize key ideas..."
+  },
+  "strengthsToKeep": [
+    "Clear introduction with your name and topic",
+    "Good vocabulary and sentence structure"
+  ],
+  "practicePlan": "Day 1–2: Record yourself reading a newspaper article...",
+  "createdAt": "2025-04-15T10:35:00Z"
+}
+```
 
 ---
 
-#### 📁 `aura_reports` — outputZZZ
-Stores the weekly cross-modal Gemini synthesis report (STEP 5).
+## Firestore Security Rules
 
-| Field | Type | Description |
-|---|---|---|
-| `userId` | string | Reference to `users/{uid}` |
-| `weekStart` | string | ISO date string e.g. `"2026-03-24"` |
-| `auraScore` | number | 1–10 overall emotional wellbeing score |
-| `narrativeParagraph` | string | 150-word Gemini-generated insight narrative |
-| `correlationInsights` | array | List of cross-modal pattern strings |
-| `photoSummary` | string | 2-sentence photo trend summary |
-| `audioSummary` | string | 2-sentence audio mood summary |
-| `generatedAt` | timestamp | When this report was generated |
+Firestore access is **exclusively through the Firebase Admin SDK on the server** — the client never connects to Firestore directly. All reads and writes happen via authenticated Express API endpoints protected by JWT middleware.
 
-**Document Key:** `{userId}_{weekStart}` e.g. `abc123_2026-03-24`
+The default Firestore security rules deny all direct client access, which is appropriate since all data access is server-mediated.
 
 ---
 
-#### 📁 `analytics_logs`
-Logs every API call made by the app — required for the 50-point Analytics requirement.
+## How Data Flows
 
-| Field | Type | Description |
-|---|---|---|
-| `userId` | string | UID of the user making the request (or `"anonymous"`) |
-| `method` | string | HTTP method: `GET`, `POST`, etc. |
-| `endpoint` | string | API path e.g. `/api/analyze/photo` |
-| `statusCode` | number | HTTP response status code |
-| `latencyMs` | number | Response time in milliseconds |
-| `timestamp` | timestamp | When the API call was made |
-
-**Document Key:** Auto-generated ID (Firestore `add()`)
+```
+User records video
+      ↓
+POST /api/coaching/analyze  (multipart form)
+      ↓
+Server uploads video → Google Cloud Storage
+      ↓
+Server calls Gemini File API (Pass 1 + Pass 2)
+      ↓
+Server saves session document → Firestore coaching_sessions
+      ↓
+Server returns full session JSON to client
+      ↓
+Client displays Coaching Report
+```
 
 ---
 
-## Part 2 — Data Operations While Using the App
+## Firebase Admin SDK Initialization
 
-### Data Added
+The server uses Application Default Credentials (ADC) on Cloud Run, with a fallback to a local service account key file for development:
 
-| Operation | When | Code Location |
-|---|---|---|
-| User document created/updated | On OAuth login | `authController.js → db.collection("users").doc(uid).set()` |
-| Photo analysis stored | After Gemini Vision call (STEP 3b) | `analyzeController.js → db.collection("photo_analysis").doc(hashKey).set()` |
-| Audio analysis stored | After Gemini Audio call (STEP 4b) | `analyzeController.js → db.collection("audio_analysis").doc(hashKey).set()` |
-| Aura Report stored | After cross-modal Gemini call (STEP 5) | `analyzeController.js → db.collection("aura_reports").doc(key).set()` |
-| Analytics log stored | After every API call | `analyticsLogger.js → db.collection("analytics_logs").add()` |
+```js
+// server/config/firebase.js
+if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+  const keyPath = path.join(__dirname, "../", process.env.GOOGLE_APPLICATION_CREDENTIALS);
+  const serviceAccount = require(keyPath);
+  credential = admin.credential.cert(serviceAccount);
+} else {
+  credential = admin.credential.applicationDefault();
+}
+admin.initializeApp({ credential, projectId: process.env.GOOGLE_CLOUD_PROJECT_ID });
+```
 
-### Data Read (Queries)
-
-| Query | Purpose | Code Location |
-|---|---|---|
-| `users/{uid}.get()` | Get current user's OAuth token and profile | `photoController.js`, `authController.js` |
-| `photo_analysis.where("userId","==",uid).get()` | Check if photo already processed (dedup) | `photoController.js` |
-| `audio_analysis.where("userId","==",uid).orderBy("processedAt","desc").limit(7)` | Get last 7 audio logs for Aura Report | `analyzeController.js` |
-| `photo_analysis.where("userId","==",uid).orderBy("processedAt","desc").limit(7)` | Get last 7 photo analyses for Aura Report | `analyzeController.js` |
-| `aura_reports.where("userId","==",uid).orderBy("generatedAt","desc").limit(10)` | Fetch Aura Timeline data | `dashboardController.js` |
-| `analytics_logs.where("userId","==",uid).orderBy("timestamp","desc").limit(50)` | Fetch API call logs for Analytics tab | `dashboardController.js` |
-
-### Data Updated
-| Operation | When |
-|---|---|
-| `users/{uid}.set({...}, { merge: true })` | Every login — updates `accessToken` and `updatedAt` |
-
-### Data Removed
-| Operation | When |
-|---|---|
-| Old audio files from GCS | When user deletes a recording |
-| `firestoreService.deleteDocument()` | Available for admin cleanup if needed |
+This ensures the app works both locally (with a key file) and on Cloud Run (with ADC via the service account attached to the Cloud Run service).

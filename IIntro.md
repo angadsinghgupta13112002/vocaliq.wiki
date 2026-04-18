@@ -1,40 +1,26 @@
-# AuraBoard — AI Emotional Intelligence Mirror
-
-## Application Name
-**AuraBoard**
-
-## Description
-AuraBoard is a Single Page Application (SPA) built with the AERN stack 
-(Express, React, NodeJS) that acts as a personal emotional intelligence mirror. 
-It connects to a user's social media account (Google Photos / Instagram) to pull 
-their photos, and simultaneously records a short daily voice check-in. Both the 
-photos and audio are processed by Google Gemini — Gemini Vision analyzes visual 
-emotional signals, while Gemini Audio transcribes the voice check-in and performs 
-sentiment and mood extraction. Results are stored in Google Firestore and used to 
-build an ever-evolving 'Aura Timeline' dashboard.
-
-## Team Members
-| Name | Role |
-|---|---|
-| Angaddeep Singh Gupta | Full-Stack Lead & DevOps |
-| Abhinay Konuri | AI Integration Engineer |
-| Samuel Paul Chetty | Frontend & UX Engineer |
-| Lasya Uma Sri Lingala | Data & Analytics Engineer |
+# Introduction
 
 ## Course
-**CS651 — Web Systems | Project 2 | Spring 2026**
+**CS651 — Web Application Development**
+California State University, East Bay
 
-## Deployed Application URL
-> 🔗 [Launch AuraBoard](https://your-cloudrun-url.run.app) ← *Update this link once deployed on Cloud Run*
+## Project
+**Project 2 — Full-Stack Web Application**
 
-## Tech Stack
-- **Frontend:** React + Vite + React Router
-- **Backend:** Node.js + Express
-- **Database:** Google Firestore
-- **AI:** Google Gemini API (Vision + Audio + Cross-Modal)
-- **Storage:** Google Cloud Storage
-- **Auth:** OAuth 2.0 (Google Photos / Instagram)
-- **Deployment:** Google Cloud Run (Docker)
+## Application Name
+**VocalIQ — AI Speaking Coach**
+
+## Team Members
+
+| Name | Role |
+|------|------|
+| Angaddeep Singh Gupta | Full-Stack Developer (Solo Project) |
+
+## Live Application
+🌐 **https://vocaliq-956080638663.us-central1.run.app**
 
 ## GitHub Repository
-🔗 [https://github.com/angadsinghgupta13112002/auraboard](https://github.com/angadsinghgupta13112002/auraboard)
+🔗 **https://github.com/angadsinghgupta13112002/auraboard**
+
+## Overview
+VocalIQ is an AI-powered speaking coach that records or accepts uploaded video/audio of a user's speech, analyzes it using Google Gemini 2.5 Flash through a two-pass pipeline, and returns a detailed coaching report with scores, improvement tips, transcript with timestamps, and a personalized practice plan.

@@ -1,38 +1,49 @@
-# 7) Presentaton (pdf) + YouTube Video (must be unlisted not private)
+# Presentation (PDF) + YouTube Video
 
-## Presentation Slides
+## YouTube Demo Videos
 
-> 📎 **[Presentation.pdf](https://github.com/angadsinghgupta13112002/auraboard/blob/main/Presentation.pdf)** ← *Will be uploaded to repo by April 30*
+### Video 1 — Application Demo
+📺 **[Link to be added after recording]**
 
-The slide deck covers:
-1. Project Introduction & Problem Statement
-2. AuraBoard App Purpose & Unique Value
-3. Tech Stack Overview (AERN + Google Cloud)
-4. System Architecture Diagram
-5. Gemini 3-Call Pipeline (outputXXX → outputYYY → outputZZZ)
-6. Live Demo Screenshots
-7. Firestore Data Structure
-8. Analytics & Logging Results
-9. Challenges & Lessons Learned
-10. Team Contributions
+This video demonstrates the complete VocalIQ application flow:
+1. Login with Google OAuth
+2. Session setup (scenario, audience, goal, mode selection)
+3. Recording a speech with the in-browser recorder
+4. Watching the two-pass Gemini analysis progress overlay
+5. Exploring the full coaching report (all four tabs)
+6. Viewing session history on the Dashboard
+
+### Video 2 — Technical Walkthrough
+📺 **[Link to be added after recording]**
+
+This video walks through the technical implementation:
+1. Project architecture overview (React + Express + Firestore + GCS + Gemini)
+2. Google OAuth 2.0 flow and JWT issuance
+3. Two-pass Gemini coaching pipeline (code walkthrough)
+4. Firestore data model (users + coaching_sessions)
+5. Google Analytics integration (frontend gtag.js + backend Measurement Protocol)
+6. Cloud Run deployment and ADC credentials
 
 ---
 
-## Video Demonstration
+## Presentation Slides (PDF)
 
-> 🎥 **YouTube URL:** *(To be added after recording — will be uploaded as UNLISTED)*
+📄 **[Link to be added]**
 
-> 📹 **Presentation.mp4:** Will be submitted alongside the PDF
+The slide deck covers:
+1. **Introduction** — Problem statement: most people have no way to get personalized speaking feedback without a human coach
+2. **Solution** — VocalIQ: AI-powered speaking coach using Gemini 2.5 Flash
+3. **Architecture** — System diagram (React → Express → Gemini + Firestore + GCS)
+4. **Key Feature: Two-Pass AI Pipeline** — How Pass 1 grounds Pass 2 for better coaching
+5. **Google Services Used** — OAuth, Firestore, GCS, Gemini, Cloud Run, GA4
+6. **Demo Screenshot Highlights** — Login, recording, report
+7. **Analytics & Logging** — GA4 dashboard + Cloud Run logs
+8. **Lessons Learned & Next Steps**
 
-### Video Contents Checklist
-- [ ] Team introduction
-- [ ] App overview and purpose
-- [ ] Live OAuth login with Google Photos / Instagram
-- [ ] Photo analysis → Gemini Vision → outputXXX displayed
-- [ ] Voice check-in recording → Gemini Audio → outputYYY displayed
-- [ ] Cross-modal Aura Report → outputZZZ displayed on Aura Timeline
-- [ ] Analytics tab showing API call logs and latency charts
-- [ ] Firestore database screenshots showing stored data
-- [ ] Deployment on Google Cloud Run demonstrated
+---
 
-> ⚠️ Video must be uploaded as **UNLISTED** (not Private) so the professor can view it without needing to be added as a collaborator.
+## Application Live Link
+🌐 **https://vocaliq-956080638663.us-central1.run.app**
+
+## GitHub Repository
+🔗 **https://github.com/angadsinghgupta13112002/auraboard**

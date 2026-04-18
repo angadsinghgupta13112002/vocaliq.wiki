@@ -1,94 +1,95 @@
-# 6) Code
+# Code
 
 ## GitHub Repository
 
-🔗 **[https://github.com/angadsinghgupta13112002/auraboard](https://github.com/angadsinghgupta13112002/auraboard)**
+🔗 **https://github.com/angadsinghgupta13112002/auraboard**
+
+The full source code for VocalIQ is hosted on GitHub at the link above.
 
 ---
 
-## Repository Contents
+## Repository Structure
 
-The repository contains **all** source code, configuration files, and supporting assets for AuraBoard. It is publicly accessible and includes:
-
-### Backend (`server/`)
-- All Express route, controller, middleware, and service files
-- Firebase/Firestore configuration
-- Google Cloud Storage and Gemini API service wrappers
-- OAuth 2.0 flow implementation for Google Photos and Instagram
-
-### Frontend (`client/`)
-- Complete React SPA with Vite build tooling
-- All pages, components, context providers, and services
-- Recharts-based analytics and mood heatmap visualizations
-- MediaRecorder-based voice check-in interface
-
-### Infrastructure
-- `Dockerfile` — multi-stage build for Google Cloud Run deployment
-- `.gitignore` — excludes secrets, build artifacts, and `node_modules`
-- `.dockerignore` — optimizes Docker build context
-- `.env` — template with all required environment variable names (values set in Cloud Run)
+```
+vocaliq/
+├── Dockerfile                    # Multi-stage Docker build (client build → server serve)
+├── .dockerignore
+├── .gitignore
+│
+├── client/                       # React 19 + Vite frontend
+│   ├── index.html                # GA4 gtag.js snippet
+│   ├── vite.config.js            # Vite config with /api proxy
+│   ├── .env.production           # VITE_API_URL=/api for Cloud Run
+│   └── src/
+│       ├── App.jsx               # Routes + PageViewTracker
+│       ├── main.jsx
+│       ├── index.css             # Global CSS with custom properties
+│       ├── components/
+│       │   ├── Navbar.jsx
+│       │   ├── VideoRecorder.jsx
+│       │   ├── ScoreRing.jsx
+│       │   └── TimestampedTranscript.jsx
+│       ├── pages/
+│       │   ├── LoginPage.jsx
+│       │   ├── Dashboard.jsx
+│       │   ├── SessionSetup.jsx
+│       │   ├── CoachingSession.jsx
+│       │   └── CoachingReport.jsx
+│       ├── services/
+│       │   └── api.js            # Axios instance + API helpers
+│       └── utils/
+│           └── analytics.js      # GA4 trackPageView / trackEvent
+│
+└── server/                       # Express 5 + Node.js 20 backend
+    ├── app.js                    # Express app config, CORS, static serving
+    ├── server.js                 # HTTP server entry
+    ├── config/
+    │   └── firebase.js           # Firebase Admin SDK (ADC + key file)
+    ├── controllers/
+    │   ├── authController.js     # OAuth + JWT + Firestore user upsert
+    │   └── coachingController.js # Upload + Gemini chain + Firestore save
+    ├── middleware/
+    │   └── authMiddleware.js     # JWT verification
+    ├── routes/
+    │   ├── authRoutes.js
+    │   └── coachingRoutes.js
+    └── services/
+        ├── geminiCoachingService.js  # Two-pass Gemini pipeline
+        ├── storageService.js         # GCS upload with ADC
+        ├── firestoreService.js       # Firestore helpers
+        ├── oauthService.js           # Google OAuth helpers
+        └── analyticsService.js       # GA4 Measurement Protocol
+```
 
 ---
 
-## File Structure
+## Key Algorithms & Logic
 
-```
-auraboard/
-├── client/
-│   ├── src/
-│   │   ├── pages/
-│   │   │   ├── LoginPage.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── PhotoView.jsx
-│   │   │   ├── VoiceCheckIn.jsx
-│   │   │   ├── AuraReport.jsx
-│   │   │   └── Analytics.jsx
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx
-│   │   │   ├── AuraCard.jsx
-│   │   │   ├── PhotoCard.jsx
-│   │   │   ├── VoiceRecorder.jsx
-│   │   │   ├── AuraHeatmap.jsx
-│   │   │   └── AnalyticsChart.jsx
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx
-│   │   ├── services/
-│   │   │   └── api.js
-│   │   ├── utils/
-│   │   │   └── constants.js
-│   │   └── App.jsx
-│   └── package.json
-├── server/
-│   ├── config/
-│   │   └── firebase.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── photoRoutes.js
-│   │   ├── audioRoutes.js
-│   │   ├── analyzeRoutes.js
-│   │   └── dashboardRoutes.js
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── photoController.js
-│   │   ├── audioController.js
-│   │   ├── analyzeController.js
-│   │   └── dashboardController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   ├── analyticsLogger.js
-│   │   └── errorHandler.js
-│   ├── services/
-│   │   ├── geminiService.js
-│   │   ├── storageService.js
-│   │   ├── oauthService.js
-│   │   └── firestoreService.js
-│   ├── utils/
-│   │   └── hashHelper.js
-│   ├── app.js
-│   └── server.js
-├── Dockerfile
-├── .env
-└── .gitignore
-```
+### Two-Pass Gemini Coaching Pipeline
+(`server/services/geminiCoachingService.js`)
 
-> **Note:** `node_modules/`, `client/dist/`, `.env` (with real values), and `service-account-key.json` are excluded from the repository via `.gitignore` as required for security.
+**Pass 1** uploads the video/audio to the Gemini File API and runs a structured assessment prompt returning JSON with:
+- Overall score + sub-scores + justification
+- Detected vs needed emotion
+- WPM estimate
+- Timestamped transcript
+- Top improvement tips
+
+**Pass 2** feeds Pass 1's JSON output back into Gemini as context and requests a deeper coaching analysis:
+- Detailed tip cards (title, explanation, exercise, better phrasing)
+- Vocal control breakdown (pacing, tone, breath, pause)
+- Strengths to keep
+- 7-day practice plan
+
+This chaining approach ensures Pass 2 is grounded in Pass 1's factual findings rather than hallucinating a fresh analysis.
+
+### JWT Auth Middleware
+(`server/middleware/authMiddleware.js`)
+
+All `/api/coaching/*` and `/api/auth/me` routes require a valid JWT. The middleware:
+1. Reads the `Authorization: Bearer <token>` header
+2. Verifies the token against `JWT_SECRET`
+3. Attaches `req.user = { uid, email, displayName }` for controllers to use
+
+### Session ID Generation
+Session IDs use `{uid}_{Date.now()}` — this makes them sortable by creation time and guarantees uniqueness per user.

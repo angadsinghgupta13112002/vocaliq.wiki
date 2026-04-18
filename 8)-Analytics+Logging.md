@@ -1,92 +1,143 @@
-# 8) Analytics+Logging
+# Analytics + Logging
 
-## Analytics & Logging Report
+## Google Analytics 4 (GA4) — Frontend
 
-> 📎 **[Analytics_Logging_Report.pdf](https://github.com/angadsinghgupta13112002/auraboard/blob/main/Analytics_Logging_Report.pdf)** ← *Will be uploaded by April 30*
+VocalIQ uses **Google Analytics 4** for client-side event tracking via the gtag.js library.
 
----
+**Measurement ID:** `G-SN3LE9Y5RT`
 
-## Overview
+### Setup
+The gtag.js snippet is loaded in `client/index.html`:
 
-AuraBoard implements comprehensive API analytics logging as required by the CS651 Project 2 Analytics requirement (50 points). Every external API call made by the application is logged to the `analytics_logs` Firestore collection with full metadata.
+```html
+<!-- Google Analytics GA4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SN3LE9Y5RT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SN3LE9Y5RT');
+</script>
+```
 
----
-
-## What Is Logged
-
-Every request passing through `/api/*` routes is intercepted by `server/middleware/analyticsLogger.js` and the following data is stored in Firestore:
-
-| Field | Example Value | Description |
-|---|---|---|
-| `userId` | `"abc123"` | Firebase UID of the user making the request |
-| `method` | `"POST"` | HTTP method |
-| `endpoint` | `"/api/analyze/photo"` | Full API endpoint path |
-| `statusCode` | `200` | HTTP response status code |
-| `latencyMs` | `1243` | Response time in milliseconds |
-| `timestamp` | `2026-03-26T21:00:00Z` | When the call was made |
-
----
-
-## APIs Being Logged
-
-| API | Endpoint | Avg Latency | Notes |
-|---|---|---|---|
-| Google OAuth Token Exchange | `/api/auth/google/callback` | ~800ms | Runs once per login |
-| Google Photos Library API | `/api/photos` | ~600ms | Fetches user photo list |
-| Gemini Vision API | `/api/analyze/photo` | ~2000ms | Per new photo analyzed |
-| Google Cloud Storage Upload | `/api/audio/upload` | ~500ms | Per voice recording |
-| Gemini Audio API | `/api/analyze/audio` | ~3000ms | Per voice recording analyzed |
-| Gemini Cross-Modal API | `/api/analyze/aura` | ~2500ms | Weekly Aura Report generation |
-| Firestore Dashboard Read | `/api/dashboard` | ~300ms | Each dashboard load |
-| Firestore Analytics Read | `/api/dashboard/analytics` | ~250ms | Each analytics tab load |
-
----
-
-## Analytics Dashboard (In-App)
-
-The Analytics tab in the AuraBoard SPA (`client/src/pages/Analytics.jsx`) displays:
-
-1. **API Call Log Table** — all logged calls with method, endpoint, status, latency, timestamp
-2. **Latency Bar Chart** — average response time per API endpoint (Recharts BarChart)
-3. **Call Volume Chart** — number of calls per endpoint over time (Recharts LineChart)
-4. **Summary Stats** — total calls, average latency, error rate, most-used endpoint
-
----
-
-## Implementation
+### Page View Tracking
+A `PageViewTracker` component in `App.jsx` fires a `page_view` event on every React Router navigation:
 
 ```js
-// server/middleware/analyticsLogger.js
-const analyticsLogger = async (req, res, next) => {
-  const startTime = Date.now();
+// client/src/utils/analytics.js
+export const trackPageView = (path) => {
+  if (typeof window.gtag !== "function") return;
+  window.gtag("config", "G-SN3LE9Y5RT", { page_path: path });
+};
 
-  // Log after the response is sent (non-blocking)
-  res.on("finish", async () => {
-    const latencyMs = Date.now() - startTime;
-    await db.collection("analytics_logs").add({
-      userId:     req.user?.uid || "anonymous",
-      method:     req.method,
-      endpoint:   req.originalUrl,
-      statusCode: res.statusCode,
-      latencyMs,
-      timestamp:  new Date(),
-    });
-  });
-
-  next();
+export const trackEvent = (eventName, eventParams = {}) => {
+  if (typeof window.gtag !== "function") return;
+  window.gtag("event", eventName, eventParams);
 };
 ```
 
+### Events Tracked (Frontend)
+
+| Event | Where | Parameters |
+|-------|-------|-----------|
+| `page_view` | Every route change | `page_path` |
+| `login` | LoginPage — when user authenticated | `method: "google"` |
+| `session_submitted` | CoachingSession — on Analyze click | `mode`, `scenario` |
+| `session_complete` | CoachingSession — on success | `mode`, `scenario` |
+| `report_tab_viewed` | CoachingReport — on tab click | `tab` |
+
 ---
 
-## Full Analytics Report
+## Google Analytics 4 — Backend (Measurement Protocol)
 
-> The complete PDF Analytics & Logging Report will be posted here before April 30.
-> It will include:
-> - All API call logs from testing sessions
-> - Latency comparison charts
-> - Error rate analysis
-> - Gemini API cost estimates (tokens used per call)
-> - Recommendations for optimization
+VocalIQ also sends **server-side events** to GA4 using the Measurement Protocol API. This ensures key backend events are tracked independently of browser behavior.
 
-📎 **[Analytics_Logging_Report.pdf](https://github.com/angadsinghgupta13112002/auraboard/blob/main/Analytics_Logging_Report.pdf)**
+**Service file:** `server/services/analyticsService.js`
+
+```js
+const GA_MP_ENDPOINT = `https://www.google-analytics.com/mp/collect
+  ?measurement_id=G-SN3LE9Y5RT
+  &api_secret=${process.env.GA_API_SECRET}`;
+
+const sendServerEvent = async (clientId, eventName, params = {}) => {
+  try {
+    await axios.post(GA_MP_ENDPOINT, {
+      client_id: clientId || "server",
+      events: [{
+        name: eventName,
+        params: { ...params, engagement_time_msec: "1" },
+      }],
+    });
+  } catch (err) {
+    console.warn("[analytics] Measurement Protocol error:", err.message);
+  }
+};
+```
+
+Analytics failures are silently swallowed — they never affect the main API response.
+
+### Events Tracked (Backend)
+
+| Event | Where | Parameters |
+|-------|-------|-----------|
+| `login` | `authController.js` — after JWT issued | `method: "google"` |
+| `session_analyzed` | `coachingController.js` — after Firestore save | `mode`, `scenario`, `language`, `overall_score` |
+
+---
+
+## Cloud Run Logging
+
+VocalIQ uses **Google Cloud Run's built-in logging** (stdout → Cloud Logging) for all server-side events.
+
+**Cloud Run Service:** `vocaliq`
+**Region:** `us-central1`
+**Project:** `vocaliq-456009`
+
+View logs at:
+🔗 https://console.cloud.google.com/run/detail/us-central1/vocaliq/logs
+
+### Log Format
+
+All server logs use a consistent `[prefix]` format for easy filtering:
+
+```
+[coaching] Starting video analysis for user abc123xyz
+[gemini] Starting two-pass video analysis
+[gemini] Pass 1 complete
+[gemini] Pass 2 complete
+[storage] Video uploaded: https://storage.googleapis.com/vocaliq-media/...
+[coaching] Session saved: abc123xyz_1744000000000
+[analytics] session_analyzed { clientId: 'abc123xyz', mode: 'video', overall_score: 7.2 }
+```
+
+### Log Prefixes
+
+| Prefix | Source |
+|--------|--------|
+| `[coaching]` | `coachingController.js` |
+| `[gemini]` | `geminiCoachingService.js` |
+| `[storage]` | `storageService.js` |
+| `[analytics]` | `analyticsService.js` |
+| `[auth]` | `authController.js` |
+
+### Error Logging
+
+Errors in all controllers follow the pattern:
+
+```js
+} catch (err) {
+  console.error("[coaching] analyzeSession error:", err.message);
+  res.status(500).json({ success: false, error: err.message });
+}
+```
+
+This ensures all errors appear in Cloud Run logs with enough context to diagnose issues, while also returning a clean error message to the client.
+
+---
+
+## GA4 Real-Time Dashboard
+
+GA4 shows real-time users, page views, and custom events at:
+🔗 https://analytics.google.com/analytics/web/#/p{PROPERTY_ID}/reports/realtime
+
+The Measurement ID `G-SN3LE9Y5RT` connects both the frontend gtag.js events and the backend Measurement Protocol events to the same GA4 property, giving a unified view of user activity from both client and server.
