@@ -1,6 +1,6 @@
 # VocalIQ — AI Speaking Coach
 
-**VocalIQ** is an AI-powered speaking coach built for CS651. Record or upload a video/audio clip of any speech, and get back a 1–10 score, timestamped coaching feedback, and a personalized practice plan — all powered by Google Gemini 2.5 Flash.
+**VocalIQ** is an AI-powered speaking coach built for CS 651: Web Systems. Record or upload a video/audio clip of any speech, and get back a 1–10 score, timestamped coaching feedback, and a personalized practice plan — all powered by Google Gemini 2.5 Flash.
 
 **🌐 Live App:** https://vocaliq-956080638663.us-central1.run.app
 
@@ -9,12 +9,13 @@
 ## Team
 | Name | Role |
 |---|---|
-| Angaddeep Singh Gupta | Full-stack, Gemini AI pipeline, Cloud Run deployment |
-| Samuel Paul Chetty | Auth context, JWT, frontend state management |
+| Angaddeep Singh Gupta | Full-stack development, Gemini AI pipeline, Cloud Run deployment |
+| Abhinay Konuri | Google Cloud integration, analytics, deployment support |
+| Samuel Paul Chetty | Auth flow, JWT middleware, frontend state management |
 | Lasya Uma Sri Lingala | Firestore schema, GCS storage service, Firebase config |
 
-**Course:** CS651 — Advanced Web Technologies  
-**Professor:** Dr. Kanika Sood
+**Course:** CS 651: Web Systems
+**Professor:** Lynne Grewe
 
 ---
 

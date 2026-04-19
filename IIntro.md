@@ -1,8 +1,11 @@
 # Introduction
 
 ## Course
-**CS651 — Web Application Development**
+**CS 651: Web Systems**
 California State University, East Bay
+
+## Professor
+**Lynne Grewe**
 
 ## Project
 **Project 2 — Full-Stack Web Application**
@@ -14,10 +17,10 @@ California State University, East Bay
 
 | Name | Role |
 |------|------|
-| Angaddeep Singh Gupta | Full-Stack Developer |
-| Abhinay Konuri | Team Member |
-| Samuel Paul Chetty | Team Member |
-| Lasya Uma Sri Lingala | Team Member |
+| Angaddeep Singh Gupta | Full-stack development, Gemini AI pipeline, Cloud Run deployment |
+| Abhinay Konuri | Google Cloud integration, analytics, deployment support |
+| Samuel Paul Chetty | Auth flow, JWT middleware, frontend state management |
+| Lasya Uma Sri Lingala | Firestore schema, GCS storage service, Firebase config |
 
 ## Live Application
 🌐 **https://vocaliq-956080638663.us-central1.run.app**
