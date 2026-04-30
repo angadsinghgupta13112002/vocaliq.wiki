@@ -13,12 +13,12 @@
 ### User 1 — Angaddeep Singh Gupta
 Coaching report after recording a General Presentation video. Score: 7.5/10. Detected emotion: Attempted Enthusiasm.
 
-<img width="2880" height="1800" alt="image" src="https://github.com/user-attachments/assets/ef780393-ddd4-4e3b-a8ea-63563357f189" />
+<img width="800" alt="Angaddeep coaching report" src="https://github.com/user-attachments/assets/ef780393-ddd4-4e3b-a8ea-63563357f189" />
 
 ### User 2 — Samuel Paul Chetty
 Coaching report after recording a General Presentation video. Score: 8.5/10. Detected emotion: Professionalism, purpose, confidence, enthusiasm.
 
-<img width="2940" height="1912" alt="image" src="https://github.com/user-attachments/assets/8b8e3dc9-b1f8-47cc-b955-b7e1b87bb9be" />
+<img width="800" alt="Samuel coaching report" src="https://github.com/user-attachments/assets/8b8e3dc9-b1f8-47cc-b955-b7e1b87bb9be" />
 
 ---
 
