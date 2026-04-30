@@ -26,6 +26,6 @@
 - [4) Google Database](4\)-Google-Database)
 - [5) Code Styling and Comments](5\)-Code-Styling-and-Comments)
 - [6) Code](6\)-Code)
-- [7) Presentation + YouTube Video](7\)-Presentaton-\(pdf\)-+-YouTube-Video-\(must-be-unlisted-not-private\))
+- [7) Presentation + YouTube Video](7\)-Presentation-\(pdf\)-+-YouTube-Video-\(must-be-unlisted-not-private\))
 - [8) Analytics + Logging](8\)-Analytics-Logging)
 - [9) Proposal](9\)-Proposal)
