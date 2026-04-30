@@ -8,10 +8,13 @@ VocalIQ is a full-stack web application that acts as an AI-powered speaking coac
 - **Google OAuth 2.0** authentication with JWT session management
 - **Video & audio recording** in-browser using MediaRecorder API
 - **File upload** support (MP4, WebM, MOV, audio files)
-- **Two-pass Gemini AI pipeline**: Pass 1 assesses speech; Pass 2 builds a personalized coaching plan using Pass 1's results as context
-- **Coaching report** with overall score (0–10), five sub-scores (Content Clarity, Emotional Delivery, Vocal Confidence, Pacing, Audience Engagement), timestamped transcript, improvement tips with exercises, vocal control breakdown, and a 7-day practice plan
+- **Google Drive integration** — browse and analyze Drive videos without downloading
+- **Three-pass Gemini AI pipeline**: Pass 1 assesses speech; Pass 2 builds personalized coaching; Pass 3 analyzes gestures (Drive videos)
+- **Cloud Vision emotion timeline** — frame-by-frame facial expression + eye contact tracking
+- **MediaPipe gesture detection** — 21 hand landmarks, 8 gesture types, client-side WASM
+- **Coaching report** with overall score (0–10), five sub-scores, timestamped transcript, improvement tips, vocal control breakdown, and a 7-day practice plan
 - **Session history** dashboard showing all past sessions sorted newest-first
-- **Google Analytics GA4** tracking (frontend page views + events; backend Measurement Protocol server-side events)
+- **Google Analytics GA4** tracking (frontend gtag.js + backend Measurement Protocol)
 - **Deployed on Google Cloud Run** with Google Cloud Storage for media files and Firestore for session data
 
 ---
@@ -21,30 +24,37 @@ VocalIQ is a full-stack web application that acts as an AI-powered speaking coac
 View the full commit log at:
 🔗 https://github.com/angadsinghgupta13112002/vocaliq/commits/main
 
-The repository shows incremental development across all major features:
-- Initial project scaffold (React + Vite + Express)
-- Google OAuth + Firebase/Firestore integration
-- Gemini two-pass coaching pipeline
-- GCS media storage
-- Frontend coaching UI (recorder, report, dashboard)
-- Cloud Run deployment fixes (ADC, Express 5 wildcard, CORS)
-- Google Analytics integration (frontend gtag.js + backend Measurement Protocol)
-- Wiki documentation
+**Screenshot — GitHub commit history:**
+
+SCREENSHOT_COMMITS_HERE
 
 ---
 
 ## GitHub Issues Board
 
-The project used GitHub Issues to track tasks, bugs, and features throughout development.
+The project used GitHub Issues to track every component and code file. One unique issue was created per component as required.
 
 🔗 **https://github.com/angadsinghgupta13112002/vocaliq/issues**
 
-Issues tracked included:
-1. Set up Google OAuth 2.0 callback and JWT issuance
-2. Implement two-pass Gemini coaching pipeline
-3. Fix Cloud Run deployment — ADC credentials + Express 5 wildcard
-4. Add Google Analytics GA4 (frontend + backend Measurement Protocol)
-5. Complete GitHub Wiki documentation
+**Issues board — snapshot 1 (early development):**
+
+SCREENSHOT_ISSUES_1_HERE
+
+**Issues board — snapshot 2:**
+
+SCREENSHOT_ISSUES_2_HERE
+
+**Issues board — snapshot 3:**
+
+SCREENSHOT_ISSUES_3_HERE
+
+**Issues board — snapshot 4:**
+
+SCREENSHOT_ISSUES_4_HERE
+
+**Issues board — snapshot 5 (near completion):**
+
+SCREENSHOT_ISSUES_5_HERE
 
 ---
 
@@ -54,30 +64,45 @@ Issues tracked included:
 
 | File | Purpose |
 |------|---------|
-| `app.js` | Express 5 app setup, CORS, static file serving, route registration |
-| `server.js` | HTTP server entry point |
-| `config/firebase.js` | Firebase Admin SDK init with ADC support for Cloud Run |
-| `controllers/authController.js` | Google OAuth callback, JWT issuance, user upsert in Firestore |
-| `controllers/coachingController.js` | Video/audio upload, Gemini two-pass chain, Firestore session save |
-| `services/geminiCoachingService.js` | Gemini 2.5 Flash File API upload + two-pass prompt chain |
+| `server.js` | HTTP server entry point — reads `process.env.PORT`, starts Express app |
+| `app.js` | Express 5 app setup, CORS, static file serving, route registration, `app.use()` SPA catch-all |
+| `config/firebase.js` | Firebase Admin SDK init with ADC support for Cloud Run; returns Firestore `db` instance |
+| `controllers/authController.js` | Google OAuth callback, JWT issuance, user upsert in Firestore, Drive OAuth callback |
+| `controllers/coachingController.js` | Video/audio upload, 3-pass Gemini chain, Cloud Vision, GCS upload, Firestore session save |
+| `controllers/photosController.js` | Lists videos from user's Google Drive via Drive API v3 |
+| `services/geminiCoachingService.js` | Gemini 2.5 Flash File API upload + 3-pass prompt chain (assessment → coaching → gestures) |
+| `services/visionService.js` | Cloud Vision Face Detection — emotion mapping + eye contact from pan/tilt angles |
+| `services/gestureService.js` | Summarizes MediaPipe/Gemini gesture timeline → expressiveness score |
 | `services/storageService.js` | GCS upload for video/audio with ADC support |
-| `services/firestoreService.js` | Firestore CRUD helpers (setDocument, getDocument, queryCollection) |
-| `services/oauthService.js` | Google OAuth URL generation and token exchange |
+| `services/firestoreService.js` | Firestore CRUD helpers (setDocument, getDocument, queryCollection with orderBy) |
+| `services/oauthService.js` | Google OAuth URL builder, token exchange, Drive token refresh |
 | `services/analyticsService.js` | GA4 Measurement Protocol server-side event sending |
-| `middleware/authMiddleware.js` | JWT verification middleware for protected routes |
+| `services/googlePhotosService.js` | Google Drive API v3 wrapper — list videos, validate tokens |
+| `middleware/authMiddleware.js` | JWT verification middleware for all protected routes |
+| `middleware/errorHandler.js` | Global Express error handler — returns consistent JSON error responses |
+| `utils/serverFrameExtractor.js` | ffmpeg server-side frame extraction for Drive videos (temp file → frames → cleanup) |
 
 ### Frontend (`client/src/`)
 
 | File | Purpose |
 |------|---------|
-| `App.jsx` | React Router setup, protected routes, page view tracking |
-| `pages/LoginPage.jsx` | Google Sign-In landing page |
-| `pages/Dashboard.jsx` | Session history list for authenticated user |
-| `pages/SessionSetup.jsx` | Context form (scenario, audience, goal, mode selection) |
-| `pages/CoachingSession.jsx` | Video/audio recorder + file uploader + submit to API |
-| `pages/CoachingReport.jsx` | Full coaching report with tabs, scores, transcript, tips |
-| `components/VideoRecorder.jsx` | MediaRecorder-based video/audio recorder component |
-| `components/ScoreRing.jsx` | Animated SVG ring showing overall score |
-| `components/TimestampedTranscript.jsx` | Transcript viewer with timestamp chips |
-| `services/api.js` | Axios instance + API call functions |
-| `utils/analytics.js` | GA4 trackPageView / trackEvent helpers |
+| `App.jsx` | React Router 7 SPA setup, protected routes, page view tracking |
+| `context/AuthContext.jsx` | Global JWT auth state, `useAuth()` hook, login/logout |
+| `pages/LoginPage.jsx` | Google Sign-In landing page — reads `?token=` after OAuth redirect |
+| `pages/Dashboard.jsx` | Session history, score progress chart (Recharts), best/average score cards |
+| `pages/SessionSetup.jsx` | Pre-session context form (scenario, audience, goal) |
+| `pages/CoachingSession.jsx` | Record / upload / Drive picker + submit to API |
+| `pages/CoachingReport.jsx` | 5-tab coaching report: Overview, Emotion Timeline, Gestures, Transcript, Tips |
+| `components/Navbar.jsx` | Top navigation bar with user avatar + logout |
+| `components/ScoreRing.jsx` | Animated SVG circular progress ring for overall score |
+| `components/ScoreChart.jsx` | Recharts line chart of score history |
+| `components/EmotionTimeline.jsx` | Cloud Vision emotion color bar + summary cards + eye contact % |
+| `components/GestureTimeline.jsx` | MediaPipe/Gemini gesture bar + expressiveness score + frequency chart |
+| `components/GooglePhotosPicker.jsx` | Google Drive video picker modal |
+| `components/TimestampedTranscript.jsx` | Transcript with timestamps, issue tags, fix suggestions |
+| `components/VideoRecorder.jsx` | MediaRecorder wrapper with live waveform animation |
+| `services/api.js` | Axios instance + JWT interceptor + all API call helpers |
+| `utils/frameExtractor.js` | Browser Canvas API → base64 JPEG frames at 3s intervals |
+| `utils/gestureExtractor.js` | MediaPipe HandLandmarker WASM → gesture timeline |
+| `utils/analytics.js` | GA4 `trackPageView()` / `trackEvent()` wrappers |
+| `utils/constants.js` | `API_BASE_URL`, `TOKEN_KEY` constants |
