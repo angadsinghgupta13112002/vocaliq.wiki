@@ -38,8 +38,8 @@ Stores one document per authenticated user.
 
 > **Screenshot — `users` collection:**
 > ![users collection](ADD_SCREENSHOT_1_HERE)
-<img width="1437" height="779" alt="image" src="https://github.com/user-attachments/assets/6de1ac57-5923-4bdb-899b-41d882540fa5" />
 
+<img width="2874" height="1558" alt="ss1_firestore" src="https://github.com/user-attachments/assets/5580a23e-da12-43b7-87d6-265b83f65121" />
 
 ---
 
