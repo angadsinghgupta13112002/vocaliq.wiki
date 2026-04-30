@@ -51,7 +51,7 @@ Users without a camera can switch to audio-only mode. The browser captures audio
 ### Audio Recording in Progress
 User switches to Audio mode → waveform animation plays while recording.
 
-<img width="1436" height="625" alt="image" src="https://github.com/user-attachments/assets/1c22fa41-3665-4f42-85ec-74f38e40336b" />
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/1c22fa41-3665-4f42-85ec-74f38e40336b" />
 
 ### Audio Coaching Report
 After analysis, the report shows score, transcript, improvement tips, and vocal control. The Emotion Timeline tab shows "No emotion data available" since there are no video frames — this is the expected behavior for audio-only sessions.
