@@ -142,11 +142,21 @@ Stores one document per coaching session analysis.
 
 **Screenshot — `coaching_sessions` collection list:**
 
-ADD_SCREENSHOT_2_HERE
+<img width="2870" height="1554" alt="ss2_firestore" src="https://github.com/user-attachments/assets/d66db5ea-6056-414d-a6b2-031d07e142e6" />
 
 **Screenshot — expanded session document (all fields):**
+<img width="1144" height="1134" alt="ss3a_firestore" src="https://github.com/user-attachments/assets/0346ea38-9a39-4c49-aff9-35bee3bedb33" />
+<img width="1112" height="1058" alt="ss3b_firestore" src="https://github.com/user-attachments/assets/421f42a7-a393-4c68-b2bb-4fa8cf79b285" />
+<img width="1102" height="1128" alt="ss3c_firestore" src="https://github.com/user-attachments/assets/0998adf9-f252-4d08-87bc-efbac34d3d6b" />
+<img width="1102" height="1092" alt="ss3d_firestore" src="https://github.com/user-attachments/assets/5a307f11-3c6d-497d-8fb2-7f52a6f6c736" />
+<img width="1108" height="1084" alt="ss3e_firestore" src="https://github.com/user-attachments/assets/56c88bfd-b25e-4978-8038-00bd2a238635" />
+<img width="1106" height="1078" alt="ss3f_firestore" src="https://github.com/user-attachments/assets/af11a431-7184-4e1f-bb6c-8c389a82960a" />
+<img width="1120" height="1054" alt="ss3g_firestore" src="https://github.com/user-attachments/assets/0c365975-46ef-4793-8c75-f8d4563a5d22" />
+<img width="1120" height="1036" alt="ss3h_firestore" src="https://github.com/user-attachments/assets/8dd9b857-3c75-4820-b66a-0da2eb557754" />
+<img width="1108" height="1094" alt="ss3i_firestore" src="https://github.com/user-attachments/assets/63c5254b-c6dd-4d66-9e20-8be91e691a98" />
+<img width="1106" height="1092" alt="ss3j_firestore" src="https://github.com/user-attachments/assets/4956b612-4e6e-4e7b-bbe8-905b30a75502" />
 
-ADD_SCREENSHOT_3_HERE
+
 
 ---
 
