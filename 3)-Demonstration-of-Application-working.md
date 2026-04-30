@@ -51,12 +51,19 @@ Users without a camera can switch to audio-only mode. The browser captures audio
 ### Audio Recording in Progress
 User switches to Audio mode → waveform animation plays while recording.
 
-SCREENSHOT_AUDIO_RECORD_HERE
+<img width="1436" height="625" alt="image" src="https://github.com/user-attachments/assets/1c22fa41-3665-4f42-85ec-74f38e40336b" />
 
 ### Audio Coaching Report
 After analysis, the report shows score, transcript, improvement tips, and vocal control. The Emotion Timeline tab shows "No emotion data available" since there are no video frames — this is the expected behavior for audio-only sessions.
 
-SCREENSHOT_AUDIO_REPORT_HERE
+<img width="1422" height="809" alt="image" src="https://github.com/user-attachments/assets/d141d3d3-4d2c-473b-a540-017680b27362" />
+<img width="1435" height="711" alt="image" src="https://github.com/user-attachments/assets/9ca367e8-73cb-4bd4-a7d4-58e4bd58ab2b" />
+<img width="1436" height="731" alt="image" src="https://github.com/user-attachments/assets/f5db1d28-8649-44ef-a058-c15304c6ec21" />
+<img width="1417" height="811" alt="image" src="https://github.com/user-attachments/assets/16aff802-c31c-4461-be3c-5b19921dade7" />
+<img width="1422" height="814" alt="image" src="https://github.com/user-attachments/assets/68cbc7b4-d11d-4a73-91ff-f3f9b7364e6d" />
+<img width="1420" height="806" alt="image" src="https://github.com/user-attachments/assets/7357064c-b8e9-42a8-83e2-67c85c7d9b19" />
+<img width="1438" height="641" alt="image" src="https://github.com/user-attachments/assets/15fef53e-034e-499a-912d-62792602ef96" />
+
 
 ---
 
