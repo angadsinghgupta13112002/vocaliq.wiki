@@ -43,23 +43,19 @@ The project used GitHub Issues to track every component and code file. One uniqu
 
 **Issues board — snapshot 1 (early development):**
 
-SCREENSHOT_ISSUES_1_HERE
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/e1353452-bb74-4fa8-b358-9eb5b1399600" />
 
 **Issues board — snapshot 2:**
 
-SCREENSHOT_ISSUES_2_HERE
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/5394b3bf-0629-4000-ae01-83b795199451" />
 
 **Issues board — snapshot 3:**
 
-SCREENSHOT_ISSUES_3_HERE
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/1c5a5b04-2983-457c-844d-7e41335c580d" />
 
-**Issues board — snapshot 4:**
+**Issues board — snapshot 4 (near completion):**
 
-SCREENSHOT_ISSUES_4_HERE
-
-**Issues board — snapshot 5 (near completion):**
-
-SCREENSHOT_ISSUES_5_HERE
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/9ca53564-ea47-420a-992c-9d3b19e7aaf5" />
 
 ---
 
