@@ -36,8 +36,9 @@ Stores one document per authenticated user.
 - `photosAccessToken` and `photosRefreshToken` are only present after user connects Google Drive
 - Auto-refreshed on 401 — new token written back to Firestore transparently
 
-> **Screenshot — `users` collection:**
-> ![users collection](ADD_SCREENSHOT_1_HERE)
+**Screenshot — `users` collection:**
+
+ADD_SCREENSHOT_1_HERE
 
 <img width="2874" height="1558" alt="ss1_firestore" src="https://github.com/user-attachments/assets/5580a23e-da12-43b7-87d6-265b83f65121" />
 
@@ -141,11 +142,13 @@ Stores one document per coaching session analysis.
 }
 ```
 
-> **Screenshot — `coaching_sessions` collection list:**
-> ![coaching_sessions collection](ADD_SCREENSHOT_2_HERE)
+**Screenshot — `coaching_sessions` collection list:**
 
-> **Screenshot — expanded session document:**
-> ![expanded session document](ADD_SCREENSHOT_3_HERE)
+ADD_SCREENSHOT_2_HERE
+
+**Screenshot — expanded session document (all fields):**
+
+ADD_SCREENSHOT_3_HERE
 
 ---
 
