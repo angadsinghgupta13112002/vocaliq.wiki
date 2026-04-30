@@ -4,7 +4,7 @@
 
 VocalIQ uses **Google Cloud Firestore** (via Firebase Admin SDK) as its primary database. Firestore is a NoSQL document database that stores data in collections of documents.
 
-**Firebase Project:** `vocaliq-456009`
+**Firebase Project:** `auraboard-492122`
 **Firestore Mode:** Native mode
 **Region:** `us-central1`
 
@@ -15,130 +15,220 @@ VocalIQ uses **Google Cloud Firestore** (via Firebase Admin SDK) as its primary 
 ### `users`
 Stores one document per authenticated user.
 
-**Document ID:** Firebase Auth UID (from Google OAuth)
+**Document ID:** Google OAuth `uid` (the `sub` field from Google's userinfo endpoint)
 
 ```json
 {
-  "uid": "abc123xyz",
-  "displayName": "Angaddeep Singh Gupta",
-  "email": "user@example.com",
-  "photoURL": "https://lh3.googleusercontent.com/...",
-  "provider": "google",
-  "updatedAt": "2025-04-15T10:30:00Z"
+  "uid":                "116305439069711589801",
+  "displayName":        "Angaddeep Singh Gupta",
+  "email":              "user@example.com",
+  "photoURL":           "https://lh3.googleusercontent.com/...",
+  "provider":           "google",
+  "photosAccessToken":  "ya29.a0AfH6...",
+  "photosRefreshToken": "1//0gBcD...",
+  "photosConnectedAt":  "Timestamp",
+  "updatedAt":          "Timestamp"
 }
 ```
 
 **Notes:**
-- Created/updated on every Google OAuth login via `db.collection("users").doc(uid).set({ ... }, { merge: true })`
-- Google access token is intentionally **not stored** — VocalIQ has no server-side Google API calls that require it after login
+- Created/updated on every Google OAuth login via `setDocument("users", uid, data, merge: true)`
+- `photosAccessToken` and `photosRefreshToken` are only present after user connects Google Drive
+- Auto-refreshed on 401 — new token written back to Firestore transparently
+
+> **Screenshot — `users` collection:**
+> ![users collection](ADD_SCREENSHOT_1_HERE)
 
 ---
 
 ### `coaching_sessions`
 Stores one document per coaching session analysis.
 
-**Document ID:** `{uid}_{timestamp}` (e.g., `abc123xyz_1744000000000`)
+**Document ID:** `{uid}_{Date.now()}` (e.g., `116305439069711589801_1777078756266`)
 
 ```json
 {
-  "userId": "abc123xyz",
-  "sessionId": "abc123xyz_1744000000000",
-  "mediaUrl": "https://storage.googleapis.com/vocaliq-media/abc123xyz/video_1744000000000.webm",
-  "mode": "video",
+  "sessionId":   "116305439069711589801_1777078756266",
+  "userId":      "116305439069711589801",
+  "mode":        "video",
+  "mediaUrl":    "https://storage.googleapis.com/vocaliq-media/videos/uid/timestamp.webm",
+  "language":    "English",
+  "overallScore": 7.2,
+  "wpm":         142,
+
   "context": {
     "scenario": "Job Interview",
     "audience": "Hiring Manager",
-    "goal": "Sound more confident"
+    "goal":     "Sound more confident"
   },
-  "language": "English",
-  "overallScore": 7.2,
+
   "scoreBreakdown": {
-    "contentClarity": 7.5,
-    "emotionalDelivery": 6.8,
-    "vocalConfidence": 7.0,
-    "pacing": 7.5,
-    "audienceEngagement": 6.8
+    "contentClarity":     7,
+    "emotionalDelivery":  6,
+    "vocalConfidence":    7,
+    "pacing":             8,
+    "audienceEngagement": 8
   },
+
   "scoreJustification": "Your delivery showed clear structure and good pacing...",
-  "emotionDetected": "nervousness",
-  "emotionNeeded": "confidence",
-  "wpm": 142,
+  "emotionDetected":    "nervous",
+  "emotionNeeded":      "confident",
+
   "transcript": [
-    { "time": "0:00", "text": "Good morning, my name is..." },
-    { "time": "0:15", "text": "Today I want to talk about..." }
-  ],
-  "improvementTips": [
-    "Slow down during key points for emphasis",
-    "Maintain eye contact with the camera"
-  ],
-  "detailedTips": [
     {
-      "issue": "pacing",
-      "title": "Vary Your Speaking Speed",
-      "explanation": "You spoke at a consistent pace throughout...",
-      "exercise": "Practice the 3-2-1 technique...",
-      "rephrasing": null
+      "start": "0:00", "end": "0:08",
+      "text": "Good morning, my name is...",
+      "issues": ["nervousness"],
+      "fix": "Take a breath before speaking."
     }
   ],
-  "vocalControl": {
-    "pacing": { "current": 142, "target": 130, "technique": "Pause after each key point..." },
-    "tone": "Your tone was mostly flat — try adding rising inflection...",
-    "breath": "Take a breath before each new paragraph...",
-    "pause": "Strategic pauses of 1–2 seconds emphasize key ideas..."
-  },
-  "strengthsToKeep": [
-    "Clear introduction with your name and topic",
-    "Good vocabulary and sentence structure"
+
+  "improvementTips": ["Slow down during key points", "Maintain eye contact"],
+
+  "detailedTips": [
+    {
+      "issue":       "nervousness",
+      "title":       "Calm Your Opening",
+      "explanation": "Nervousness in the first 10 seconds sets a weak impression.",
+      "exercise":    "Practice a 3-second pause after greeting.",
+      "rephrasing":  "Instead of rushing, try: 'I'd like to share what makes me a strong fit.'"
+    }
   ],
-  "practicePlan": "Day 1–2: Record yourself reading a newspaper article...",
-  "createdAt": "2025-04-15T10:35:00Z"
+
+  "vocalControl": {
+    "pacing": { "current": 142, "target": 130, "technique": "Pause after each key point" },
+    "tone":   "Add warmth by raising pitch slightly on positive words",
+    "breath": "Breathe at natural punctuation marks",
+    "pause":  "Use deliberate 2-second pauses before answering"
+  },
+
+  "strengthsToKeep": ["Clear introduction", "Good vocabulary"],
+  "practicePlan":    "Day 1-2: Focus on pace. Day 3-4: Eye contact. Day 5-7: Full mock interview.",
+
+  "emotionTimeline": [
+    { "second": 0,  "emotion": "nervous",   "confidence": 0.72, "eyeContact": "direct",       "panAngle": -4,  "tiltAngle": 2 },
+    { "second": 3,  "emotion": "neutral",   "confidence": 0.61, "eyeContact": "looking_away", "panAngle": 22,  "tiltAngle": -5 },
+    { "second": 6,  "emotion": "confident", "confidence": 0.85, "eyeContact": "direct",       "panAngle": 1,   "tiltAngle": 3 }
+  ],
+
+  "emotionSummary": {
+    "dominantEmotion":    "confident",
+    "emotionCounts":      { "confident": 6, "nervous": 3, "neutral": 2 },
+    "nervousSeconds":     [0, 3],
+    "confidentSeconds":   [6, 9, 12, 15],
+    "eyeContactPercent":  73,
+    "eyeContactRating":   "good",
+    "lookingAwaySeconds": [3]
+  },
+
+  "gestureTimeline": [
+    { "second": 0,  "gesture": "neutral_hand", "handsCount": 0 },
+    { "second": 3,  "gesture": "open_hand",    "handsCount": 2 },
+    { "second": 6,  "gesture": "pointing",     "handsCount": 1 }
+  ],
+
+  "gestureSummary": {
+    "dominantGesture":     "open_hand",
+    "gestureCounts":       { "open_hand": 5, "pointing": 2, "neutral_hand": 3 },
+    "expressiveSeconds":   [3, 6, 9],
+    "handsVisiblePercent": 82,
+    "expressivenessScore": 68
+  },
+
+  "createdAt": "Timestamp"
 }
+```
+
+> **Screenshot — `coaching_sessions` collection list:**
+> ![coaching_sessions collection](ADD_SCREENSHOT_2_HERE)
+
+> **Screenshot — expanded session document:**
+> ![expanded session document](ADD_SCREENSHOT_3_HERE)
+
+---
+
+## How Data is Added, Updated, and Removed
+
+### Adding Data
+
+**New user on first login:**
+```js
+await setDocument("users", uid, {
+  uid, displayName, email, photoURL,
+  provider: "google",
+  updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+}, true); // merge: true — won't overwrite existing fields
+```
+
+**New coaching session after analysis:**
+```js
+await setDocument("coaching_sessions", sessionId, {
+  sessionId, userId, mode, mediaUrl,
+  ...pass1, ...pass2,
+  emotionTimeline, emotionSummary,
+  gestureTimeline, gestureSummary,
+  createdAt: admin.firestore.FieldValue.serverTimestamp(),
+});
+```
+
+**Drive OAuth tokens when user connects Google Drive:**
+```js
+await setDocument("users", uid, {
+  photosAccessToken, photosRefreshToken,
+  photosConnectedAt: admin.firestore.FieldValue.serverTimestamp(),
+}, true);
+```
+
+### Updating Data
+
+**Auto-refreshing an expired Drive access token:**
+```js
+const newToken = await refreshGoogleToken(refreshToken);
+await setDocument("users", uid, { photosAccessToken: newToken }, true);
+```
+
+### Queries
+
+**Get all sessions for a user, most recent first:**
+```js
+const sessions = await queryCollection(
+  "coaching_sessions", "userId", uid, 50, "createdAt", "desc"
+);
+```
+Requires a composite index on `userId ASC + createdAt DESC` — created via `gcloud firestore indexes composite create`.
+
+**Get a single session (report page):**
+```js
+const session = await getDocument("coaching_sessions", sessionId);
+```
+
+**Get user profile:**
+```js
+const user = await getDocument("users", uid);
 ```
 
 ---
 
 ## Firestore Security Rules
 
-Firestore access is **exclusively through the Firebase Admin SDK on the server** — the client never connects to Firestore directly. All reads and writes happen via authenticated Express API endpoints protected by JWT middleware.
-
-The default Firestore security rules deny all direct client access, which is appropriate since all data access is server-mediated.
+Firestore access is **exclusively through the Firebase Admin SDK on the server** — the React client never connects to Firestore directly. All reads and writes go through authenticated Express API endpoints protected by JWT middleware.
 
 ---
 
 ## How Data Flows
 
 ```
-User records video
-      ↓
+User records or uploads video
+         ↓
 POST /api/coaching/analyze  (multipart form)
-      ↓
+         ↓
 Server uploads video → Google Cloud Storage
-      ↓
-Server calls Gemini File API (Pass 1 + Pass 2)
-      ↓
-Server saves session document → Firestore coaching_sessions
-      ↓
-Server returns full session JSON to client
-      ↓
-Client displays Coaching Report
+         ↓
+Server runs Gemini File API (Pass 1 + Pass 2 + optional Pass 3)
+Server runs Cloud Vision face detection (emotion timeline)
+Server runs MediaPipe gestures (client-side) or Gemini Pass 3 (Drive)
+         ↓
+Server saves full session document → Firestore coaching_sessions
+         ↓
+Server returns sessionId to client → client navigates to /report/:id
 ```
-
----
-
-## Firebase Admin SDK Initialization
-
-The server uses Application Default Credentials (ADC) on Cloud Run, with a fallback to a local service account key file for development:
-
-```js
-// server/config/firebase.js
-if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-  const keyPath = path.join(__dirname, "../", process.env.GOOGLE_APPLICATION_CREDENTIALS);
-  const serviceAccount = require(keyPath);
-  credential = admin.credential.cert(serviceAccount);
-} else {
-  credential = admin.credential.applicationDefault();
-}
-admin.initializeApp({ credential, projectId: process.env.GOOGLE_CLOUD_PROJECT_ID });
-```
-
-This ensures the app works both locally (with a key file) and on Cloud Run (with ADC via the service account attached to the Cloud Run service).
