@@ -98,4 +98,4 @@ All server events stream to **Google Cloud Logging** via stdout. Every log line 
 
 **Screenshot — Cloud Run logs showing Gemini API calls and session pipeline:**
 
-SCREENSHOT_CLOUDRUN_LOGS_HERE
+<img width="800" alt="Cloud Run logs showing Gemini API calls" src="https://github.com/user-attachments/assets/43cd9d70-e74c-4381-acc7-bf27c00952f8" />
