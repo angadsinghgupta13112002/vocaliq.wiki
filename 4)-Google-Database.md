@@ -38,7 +38,7 @@ Stores one document per authenticated user.
 
 > **Screenshot — `users` collection:**
 > ![users collection](ADD_SCREENSHOT_1_HERE)
-<img width="2878" height="1558" alt="image" src="https://github.com/user-attachments/assets/e8fccedf-46ef-40df-b5df-eba9105280d0" />
+<img width="1437" height="779" alt="image" src="https://github.com/user-attachments/assets/6de1ac57-5923-4bdb-899b-41d882540fa5" />
 
 
 ---
