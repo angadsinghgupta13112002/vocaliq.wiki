@@ -55,7 +55,7 @@ const sendServerEvent = async (clientId, eventName, params = {}) => {
 
 **Screenshot — GA4 Events dashboard showing tracked events:**
 
-SCREENSHOT_GA4_EVENTS_HERE
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/59c23a7e-db79-4221-9e06-2cd5cf5ad459" />
 
 ---
 
