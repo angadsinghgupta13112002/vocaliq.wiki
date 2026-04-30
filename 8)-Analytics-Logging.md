@@ -1,5 +1,10 @@
 # Analytics + Logging
 
+## 📄 Analytics Report (PDF)
+**[Download Analytics_Logging_Report.pdf](https://github.com/angadsinghgupta13112002/vocaliq/blob/main/Analytics_Logging_Report.pdf)**
+
+---
+
 ## Google Analytics 4 (GA4) — Frontend
 
 VocalIQ uses **Google Analytics 4** for client-side event tracking via the gtag.js library.
