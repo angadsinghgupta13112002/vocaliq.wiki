@@ -85,7 +85,7 @@ SCREENSHOT_TIPS_TAB_HERE
 ### Cloud Run Logs — Gemini API Calls
 Cloud Run stdout logs show every Gemini call with Pass 1/2/3 progress and scores.
 
-SCREENSHOT_CLOUDRUN_LOGS_HERE
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/43cd9d70-e74c-4381-acc7-bf27c00952f8" />
 
 ---
 
