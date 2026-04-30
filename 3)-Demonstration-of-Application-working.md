@@ -4,96 +4,88 @@
 🌐 **https://vocaliq-956080638663.us-central1.run.app**
 
 ## Demo Video
-📺 See the YouTube demo video linked on the [Presentation & Video page](7\)-Presentaton-\(pdf\)-+-YouTube-Video-\(must-be-unlisted-not-private\))
+▶️ **https://youtu.be/ZU2qN5g1DA4**
 
 ---
 
-## Application Flow
+## 1. Results for Two Different Users
 
-### 1. Login Page
-The user lands on the VocalIQ login screen and signs in with their Google account via OAuth 2.0.
+### User 1 — Angaddeep Singh Gupta
+Coaching report after recording a General Presentation video. Score: 7.5/10. Detected emotion: Attempted Enthusiasm.
 
-- Google OAuth consent screen is shown
-- After consent, the server exchanges the code for user info, upserts the user in Firestore, and issues a JWT
-- The JWT is stored in `localStorage` and used for all subsequent API requests
+SCREENSHOT_USER1_HERE
 
----
+### User 2 — Samuel Paul Chetty
+Coaching report after recording a General Presentation video. Score: 8.5/10. Detected emotion: Professionalism, purpose, confidence, enthusiasm.
 
-### 2. Session Setup
-After login, the user is taken to the Session Setup page where they configure their coaching session:
-
-- **Scenario** — e.g., "Job Interview", "Sales Pitch", "Class Presentation"
-- **Audience** — e.g., "Hiring Manager", "Technical Team", "General Public"
-- **Goal** — e.g., "Sound more confident", "Improve pacing", "Communicate clearly"
-- **Mode** — Video (webcam), Audio only, or Upload existing file
+SCREENSHOT_USER2_HERE
 
 ---
 
-### 3. Recording / Upload
-On the Coaching Session page:
+## 2. Google Drive Integration (SocialNetwork X Source)
 
-- **Video mode**: Live webcam feed with record/stop controls
-- **Audio mode**: Audio-only recording
-- **Upload mode**: Drag-and-drop or file picker for existing video/audio files
+VocalIQ connects to Google Drive via OAuth (`drive.readonly` scope). The user browses their Drive videos directly from the app — the file is never downloaded to the browser. The server downloads, analyzes, and returns only the session ID.
 
-Once recording is complete, the user clicks **Analyze My Speech**.
+### Step 1 — Browse Google Drive
+User clicks "Browse Google Drive" → OAuth connects → video picker modal appears showing their Drive files.
 
----
+SCREENSHOT_DRIVE_PICKER_HERE
 
-### 4. AI Analysis in Progress
-A progress overlay shows the two-pass Gemini pipeline steps:
-1. Uploading to Gemini File API
-2. Gemini processing the video
-3. Pass 1: Analyzing speech, emotions, delivery
-4. Pass 2: Building personalized coaching plan
-5. Saving session to Firestore
+### Step 2 — Drive Video Coaching Report
+After the server downloads + analyzes the Drive video via the 3-pass Gemini pipeline + Cloud Vision + ffmpeg frame extraction, the full coaching report is returned.
 
-This typically takes 30–90 seconds depending on video length.
+SCREENSHOT_DRIVE_REPORT_HERE
 
 ---
 
-### 5. Coaching Report
-The full report appears with four tabs:
+## 3. Audio Recording — Gather and Analyze
 
-**Overview Tab**
-- Animated score ring (0–10 overall score)
-- Score justification paragraph from Gemini
-- Five sub-scores with color-coded bars
-- Top improvement tips summary
-- Strengths to keep section
+Users without a camera can switch to audio-only mode. The browser captures audio via MediaRecorder API.
 
-**Transcript & Timestamps Tab**
-- Full speech transcript segmented by timestamp
-- Each segment shows the time offset and spoken text
+### Audio Recording in Progress
+User switches to Audio mode → waveform animation plays while recording.
 
-**Improvement Tips Tab**
-- Detailed tip cards (up to 5) with title, explanation, exercise, and better phrasing
-- Color-coded by priority
-- 7-day practice plan at the bottom
+SCREENSHOT_AUDIO_RECORD_HERE
 
-**Vocal Control Tab**
-- Pacing: current WPM vs target WPM with technique advice
-- Vocal tone feedback
-- Breath control guidance
-- Pause technique tips
+### Audio Coaching Report
+After analysis, the report shows score, transcript, improvement tips, and vocal control. The Emotion Timeline tab shows "No emotion data available" since there are no video frames — this is the expected behavior for audio-only sessions.
+
+SCREENSHOT_AUDIO_REPORT_HERE
 
 ---
 
-### 6. Dashboard
-The Dashboard shows all past sessions sorted newest-first:
-- Session date, scenario, mode (video/audio)
-- Overall score with color indicator
-- Click any session to re-open its coaching report
+## 4. Gemini API — Calls and Returned Results
+
+VocalIQ uses Google Gemini 2.5 Flash in a 3-pass chain via the Gemini File API.
+
+**Pass 1** — Assessment: overall score (1–10), 5 sub-scores, emotion detected/needed, WPM, timestamped transcript, top 3 improvement tips
+
+**Pass 2** — Deep Coaching: detailed tip cards with exercises + rephrasing examples, vocal control breakdown (pacing/tone/breath/pause), strengths to keep, 7-day practice plan
+
+**Pass 3** — Gesture Analysis (Drive videos only): every 3 seconds → gesture label + hands count
+
+### Improvement Tips Tab — Direct Gemini Pass 2 Output
+The Tips & Coaching tab displays Pass 2 results directly — personalized tip cards, exercises, and practice plan generated by Gemini based on the Pass 1 assessment.
+
+SCREENSHOT_TIPS_TAB_HERE
+
+### Cloud Run Logs — Gemini API Calls
+Cloud Run stdout logs show every Gemini call with Pass 1/2/3 progress and scores.
+
+SCREENSHOT_CLOUDRUN_LOGS_HERE
 
 ---
 
-## Key Technical Demonstration Points
+## 5. Application Flow Summary
 
-| Feature | Technology |
-|---------|-----------|
-| Google Sign-In | OAuth 2.0 + JWT |
-| Video recording | MediaRecorder API (WebM) |
-| AI analysis | Gemini 2.5 Flash — File API + two-pass prompting |
-| Data storage | Firestore (sessions) + GCS (media files) |
-| Deployment | Google Cloud Run (containerized, auto-scaling) |
-| Analytics | GA4 frontend (gtag.js) + backend (Measurement Protocol) |
+| Step | What Happens | Technology |
+|---|---|---|
+| Login | Google OAuth consent → JWT issued | OAuth 2.0 + JWT |
+| Record / Upload | In-browser MediaRecorder or file picker | MediaRecorder API |
+| Frame extraction | Canvas API seeks video every 3s → base64 JPEG frames | HTML5 Canvas |
+| Gesture detection | MediaPipe HandLandmarker runs client-side on each frame | MediaPipe WASM |
+| Gemini analysis | Video uploaded to File API → Pass 1 → Pass 2 → Pass 3 | Gemini 2.5 Flash |
+| Emotion timeline | Base64 frames sent to Cloud Vision Face Detection | Cloud Vision API |
+| Storage | Video/audio saved to GCS, session saved to Firestore | GCS + Firestore |
+| Report | Client navigates to `/report/:id`, loads full session data | React + Express |
+| Analytics | Events sent to GA4 (frontend + backend Measurement Protocol) | GA4 |
