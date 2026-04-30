@@ -29,12 +29,18 @@ VocalIQ connects to Google Drive via OAuth (`drive.readonly` scope). The user br
 ### Step 1 — Browse Google Drive
 User clicks "Browse Google Drive" → OAuth connects → video picker modal appears showing their Drive files.
 
-SCREENSHOT_DRIVE_PICKER_HERE
+<img width="1438" height="898" alt="image" src="https://github.com/user-attachments/assets/bf275226-c352-443e-8a96-16cfb2200a1c" />
 
 ### Step 2 — Drive Video Coaching Report
 After the server downloads + analyzes the Drive video via the 3-pass Gemini pipeline + Cloud Vision + ffmpeg frame extraction, the full coaching report is returned.
 
-SCREENSHOT_DRIVE_REPORT_HERE
+<img width="1438" height="811" alt="image" src="https://github.com/user-attachments/assets/84dbfc7c-21cf-4ca8-8af9-1fd4d8edbdcc" />
+<img width="1438" height="811" alt="image" src="https://github.com/user-attachments/assets/ede79281-ae08-499d-b97a-a48461bcf81f" />
+<img width="1431" height="813" alt="image" src="https://github.com/user-attachments/assets/5694621b-61aa-49dc-b1de-8f74b3f4fd1d" />
+<img width="1417" height="808" alt="image" src="https://github.com/user-attachments/assets/f5e24eab-01b8-43b9-8ba4-4922d8fd870f" />
+<img width="1433" height="810" alt="image" src="https://github.com/user-attachments/assets/506487e5-283f-42a4-9575-a3f0e0206bc9" />
+<img width="1420" height="805" alt="image" src="https://github.com/user-attachments/assets/c158d125-4820-440e-93e3-8b7ab00be423" />
+<img width="1436" height="752" alt="image" src="https://github.com/user-attachments/assets/483ed3c5-cef7-4549-8aa7-580261e597b4" />
 
 ---
 
