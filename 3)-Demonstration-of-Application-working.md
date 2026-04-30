@@ -34,13 +34,13 @@ User clicks "Browse Google Drive" → OAuth connects → video picker modal appe
 ### Step 2 — Drive Video Coaching Report
 After the server downloads + analyzes the Drive video via the 3-pass Gemini pipeline + Cloud Vision + ffmpeg frame extraction, the full coaching report is returned.
 
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/84dbfc7c-21cf-4ca8-8af9-1fd4d8edbdcc" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/ede79281-ae08-499d-b97a-a48461bcf81f" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/5694621b-61aa-49dc-b1de-8f74b3f4fd1d" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/f5e24eab-01b8-43b9-8ba4-4922d8fd870f" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/506487e5-283f-42a4-9575-a3f0e0206bc9" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/c158d125-4820-440e-93e3-8b7ab00be423" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/483ed3c5-cef7-4549-8aa7-580261e597b4" />
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/84dbfc7c-21cf-4ca8-8af9-1fd4d8edbdcc" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/ede79281-ae08-499d-b97a-a48461bcf81f" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/5694621b-61aa-49dc-b1de-8f74b3f4fd1d" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/f5e24eab-01b8-43b9-8ba4-4922d8fd870f" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/506487e5-283f-42a4-9575-a3f0e0206bc9" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/c158d125-4820-440e-93e3-8b7ab00be423" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/483ed3c5-cef7-4549-8aa7-580261e597b4" /> <br><br>
 
 ---
 
@@ -56,13 +56,13 @@ User switches to Audio mode → waveform animation plays while recording.
 ### Audio Coaching Report
 After analysis, the report shows score, transcript, improvement tips, and vocal control. The Emotion Timeline tab shows "No emotion data available" since there are no video frames — this is the expected behavior for audio-only sessions.
 
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/d141d3d3-4d2c-473b-a540-017680b27362" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/9ca367e8-73cb-4bd4-a7d4-58e4bd58ab2b" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/f5db1d28-8649-44ef-a058-c15304c6ec21" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/16aff802-c31c-4461-be3c-5b19921dade7" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/68cbc7b4-d11d-4a73-91ff-f3f9b7364e6d" />
-<img width="800" alt="image" src="https://github.com/user-attachments/assets/7357064c-b8e9-42a8-83e2-67c85c7d9b19" />
-<img width="800"  alt="image" src="https://github.com/user-attachments/assets/15fef53e-034e-499a-912d-62792602ef96" />
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/d141d3d3-4d2c-473b-a540-017680b27362" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/9ca367e8-73cb-4bd4-a7d4-58e4bd58ab2b" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/f5db1d28-8649-44ef-a058-c15304c6ec21" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/16aff802-c31c-4461-be3c-5b19921dade7" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/68cbc7b4-d11d-4a73-91ff-f3f9b7364e6d" /> <br><br>
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/7357064c-b8e9-42a8-83e2-67c85c7d9b19" /> <br><br>
+<img width="800"  alt="image" src="https://github.com/user-attachments/assets/15fef53e-034e-499a-912d-62792602ef96" /> <br><br>
 
 
 ---
